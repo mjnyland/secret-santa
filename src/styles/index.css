@@ -1,0 +1,36 @@
+/*
+ * Tailwind without Preflight, same as Simple Stableford. Every component pulls from the tokens;
+ * Tailwind's default palette is removed so nothing can use a color outside the design system.
+ */
+@import '@fontsource-variable/inter-tight';
+@import '@fontsource/jetbrains-mono/700.css';
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import './tokens.css';
+
+@layer base {
+  html {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-feature-settings: 'tnum' 1;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+  /* Native dropdown lists render on a light sheet on desktop; keep options readable there. */
+  select option {
+    color: var(--color-on-inverse);
+    background: var(--color-inverse);
+  }
+}
