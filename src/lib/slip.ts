@@ -33,7 +33,7 @@ export function decodeSlip(token: string): Slip | null {
     const bytes = scramble(Uint8Array.from(bin, (c) => c.charCodeAt(0)))
     const s = JSON.parse(new TextDecoder().decode(bytes)) as Partial<Slip>
     const str = (v: unknown) => typeof v === 'string'
-    if (!str(s.e) || !str(s.g) || !str(s.r) || !str(s.d) || !['20', '50', '100', 'none'].includes(s.b as string))
+    if (!str(s.e) || !str(s.g) || !str(s.r) || !str(s.d) || !['20', '50', '100', '250', 'none'].includes(s.b as string))
       return null
     if (!s.g!.trim() || !s.r!.trim()) return null
     return s as Slip

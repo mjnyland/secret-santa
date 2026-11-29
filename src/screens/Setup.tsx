@@ -127,6 +127,7 @@ export default function Setup({
             { value: '20', badge: '$20', title: 'Small' },
             { value: '50', badge: '$50', title: 'Classic' },
             { value: '100', badge: '$100', title: 'Big' },
+            { value: '250', badge: '$250', title: 'Lavish' },
             { value: 'none', badge: '–', title: 'No limit' },
           ]}
         />

@@ -5,7 +5,7 @@ export interface Person {
   name: string
 }
 
-export type Budget = '20' | '50' | '100' | 'none'
+export type Budget = '20' | '50' | '100' | '250' | 'none'
 
 /** How a person got their name: a link was sent to them, or they saw it on the organizer's phone. */
 export type Delivery = 'shared' | 'revealed'
