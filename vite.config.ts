@@ -12,7 +12,19 @@ export default defineConfig(({ command }) => ({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,woff2}'] },
+      workbox: {
+        // Pages always come from the network when there is one, so a freshly sent link never
+        // opens an old cached version of the app that doesn't know that kind of link yet.
+        globPatterns: ['**/*.{js,css,svg,woff2}'],
+        navigateFallback: null,
+        runtimeCaching: [
+          {
+            urlPattern: ({ request }) => request.mode === 'navigate',
+            handler: 'NetworkFirst',
+            options: { cacheName: 'pages', networkTimeoutSeconds: 4 },
+          },
+        ],
+      },
       manifest: {
         name: 'Secret Santa',
         short_name: 'Secret Santa',

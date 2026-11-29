@@ -18,21 +18,7 @@ export default function WishlistReceived({ reply }: { reply: Reply }) {
     if (result.ok) saveExchange(result.exchange)
   }, [result])
 
-  if (!result.ok) {
-    return (
-      <div className="box-border flex min-h-dvh flex-col px-8 pb-8">
-        <DisplayTitle icon="📮">Send this to your organizer</DisplayTitle>
-        <p className="m-0 text-center text-lg text-balance text-fg-muted">
-          {result.reason === 'not-in-group'
-            ? `${reply.n} isn’t in this Secret Santa any more, so there’s nowhere to add this wishlist.`
-            : `This is ${reply.n}’s wishlist. It only works on the phone that set up the Secret Santa, so pass the link on to them.`}
-        </p>
-        <div className="mt-auto pt-10">
-          <PrimaryButton onClick={goHome}>Open Secret Santa</PrimaryButton>
-        </div>
-      </div>
-    )
-  }
+  if (!result.ok) return <NotHere reply={reply} reason={result.reason} />
 
   return (
     <div className="box-border flex min-h-dvh flex-col px-8 pb-8">
@@ -47,6 +33,57 @@ export default function WishlistReceived({ reply }: { reply: Reply }) {
       )}
       <div className="mt-auto pt-10">
         <PrimaryButton onClick={goHome}>Done</PrimaryButton>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Opened somewhere that doesn't have this Secret Santa: usually the organizer's Safari when they
+ * set it up in the home-screen app, or the link was forwarded. Show the list and how to add it.
+ */
+function NotHere({ reply, reason }: { reply: Reply; reason: 'other-exchange' | 'not-in-group' }) {
+  const [copied, setCopied] = useState(false)
+  const first = reply.n.split(' ')[0]
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(location.href)
+      setCopied(true)
+    } catch {
+      window.prompt('Copy this link', location.href)
+    }
+  }
+
+  if (reason === 'not-in-group') {
+    return (
+      <div className="box-border flex min-h-dvh flex-col px-8 pb-8">
+        <DisplayTitle icon="📮">{first}’s wishlist</DisplayTitle>
+        <Note>{reply.n} isn’t in this Secret Santa any more, so there’s nowhere to add this wishlist.</Note>
+        <div className="mt-auto pt-10">
+          <PrimaryButton onClick={goHome}>Open Secret Santa</PrimaryButton>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="box-border flex min-h-dvh flex-col px-8 pb-8">
+      <DisplayTitle icon="📮" subtitle={['For the organizer']}>
+        {first}’s wishlist
+      </DisplayTitle>
+      {reply.w.length ? <WishlistItems items={reply.w} /> : <Note>They sent an empty list.</Note>}
+      <ol className="m-0 mt-6 flex list-none flex-col gap-2 p-0 px-1 text-base text-fg-muted">
+        <li>
+          <b className="text-fg">Organizing?</b> This phone’s browser can’t see your Secret Santa. That’s normal if you
+          use it from your home screen.
+        </li>
+        <li>1. Copy this link</li>
+        <li>2. Open Secret Santa from your home screen</li>
+        <li>3. Tap <b className="text-fg">Paste a wishlist</b></li>
+        <li className="mt-2">Not the organizer? Send this link to them.</li>
+      </ol>
+      <div className="mt-auto pt-10">
+        <PrimaryButton onClick={copy}>{copied ? 'Copied' : 'Copy link'}</PrimaryButton>
       </div>
     </div>
   )

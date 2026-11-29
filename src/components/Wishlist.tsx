@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { ExternalLink, Check, ScrollText, Send } from 'lucide-react'
+import { ExternalLink, Check, ClipboardPaste, ScrollText, Send } from 'lucide-react'
 import type { Exchange } from '../lib/exchange'
 import { plural } from '../lib/names'
 import { shareOrCopy } from '../lib/share'
 import { inviteLink } from '../lib/wishlist'
-import { cardList, cardSurface, IconChip } from './Card'
+import { openReply, replyTokenIn } from '../lib/paste'
+import { cardList, IconChip } from './Card'
 
 const URL_RE = /(https?:\/\/[^\s]+)/g
 
@@ -74,27 +75,92 @@ export function WishlistInviteCard({ exchange: ex }: { exchange: Exchange }) {
   }
 
   return (
-    <div className={`${cardSurface} flex min-h-card-min items-center gap-3.5 px-5 py-4`}>
-      <span className="grid size-avatar flex-none place-items-center rounded-full bg-string text-fg" aria-hidden>
-        <ScrollText size={26} strokeWidth={2.25} />
+    <div className={cardList}>
+      <div className="flex min-h-card-min items-center gap-3.5 py-4">
+        <span className="grid size-avatar flex-none place-items-center rounded-full bg-string text-fg" aria-hidden>
+          <ScrollText size={26} strokeWidth={2.25} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-lg font-semibold leading-snug">Wishlist link</span>
+          <span className={`flex items-center gap-1 text-sm ${got ? 'font-semibold text-fg' : 'text-fg-muted'}`}>
+            {copied ? (
+              'Link copied, paste it in the group chat'
+            ) : got ? (
+              <>
+                <Check size={15} strokeWidth={3} aria-hidden /> {got} of {plural(named.length, 'wishlist')} in
+              </>
+            ) : (
+              'One link for the whole group'
+            )}
+          </span>
+        </span>
+        <IconChip label="Send the wishlist link" onClick={send}>
+          <Send size={19} strokeWidth={2.25} className="-translate-x-px translate-y-px" aria-hidden />
+        </IconChip>
+      </div>
+      <PasteRow />
+    </div>
+  )
+}
+
+/**
+ * Add a wishlist someone sent back by pasting their link. Needed when the link opens somewhere
+ * that can't see this exchange, e.g. Safari when the organizer uses the home-screen app.
+ */
+function PasteRow() {
+  const [typing, setTyping] = useState(false)
+  const [text, setText] = useState('')
+  const [error, setError] = useState(false)
+
+  const tryText = (t: string) => {
+    const token = replyTokenIn(t)
+    if (token) openReply(token)
+    else setError(true)
+    return !!token
+  }
+  const paste = async () => {
+    try {
+      const clip = await navigator.clipboard.readText()
+      if (replyTokenIn(clip)) return tryText(clip)
+    } catch {
+      /* clipboard blocked: fall back to a paste box */
+    }
+    setTyping(true)
+  }
+
+  if (typing) {
+    return (
+      <div className="py-4">
+        <input
+          className="box-border w-full appearance-none rounded-field border-2 border-transparent bg-string px-3.5 py-3 font-sans text-lg text-fg outline-none placeholder:text-fg-subtle focus:border-focus"
+          placeholder="Paste the wishlist link here"
+          value={text}
+          autoFocus
+          onChange={(e) => {
+            setText(e.target.value)
+            setError(false)
+            if (replyTokenIn(e.target.value)) tryText(e.target.value)
+          }}
+        />
+        <p className="m-0 mt-2 text-sm text-fg-muted">
+          {error ? 'That doesn’t look like a wishlist link. Copy the whole link from their message.' : 'Long-press their message, copy, then paste here.'}
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <button
+      className="flex w-full cursor-pointer items-center gap-3.5 border-0 bg-transparent py-4 text-left font-sans text-fg"
+      onClick={paste}
+    >
+      <span className="box-border grid size-avatar flex-none place-items-center rounded-full border border-dashed border-border-strong text-fg-subtle" aria-hidden>
+        <ClipboardPaste size={24} strokeWidth={2.25} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-lg font-semibold leading-snug">Wishlist link</span>
-        <span className={`flex items-center gap-1 text-sm ${got ? 'font-semibold text-fg' : 'text-fg-muted'}`}>
-          {copied ? (
-            'Link copied, paste it in the group chat'
-          ) : got ? (
-            <>
-              <Check size={15} strokeWidth={3} aria-hidden /> {got} of {plural(named.length, 'wishlist')} in
-            </>
-          ) : (
-            'One link for the whole group'
-          )}
-        </span>
+        <span className="block text-lg font-semibold leading-snug">Paste a wishlist</span>
+        <span className="block text-sm text-fg-muted">If tapping their link didn’t add it</span>
       </span>
-      <IconChip label="Send the wishlist link" onClick={send}>
-        <Send size={19} strokeWidth={2.25} className="-translate-x-px translate-y-px" aria-hidden />
-      </IconChip>
-    </div>
+    </button>
   )
 }
