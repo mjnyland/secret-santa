@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ExternalLink, Check, ClipboardPaste, ScrollText, Send } from 'lucide-react'
+import { ExternalLink, Check, ClipboardPaste, Copy, ScrollText, Send } from 'lucide-react'
 import type { Exchange } from '../lib/exchange'
 import { plural } from '../lib/names'
 import { shareOrCopy } from '../lib/share'
@@ -62,15 +62,25 @@ export function WishlistInviteCard({ exchange: ex }: { exchange: Exchange }) {
   const got = named.filter((p) => ex.wishlists?.[p.id]?.length).length
   const title = ex.name.trim() || 'Secret Santa'
 
+  const message = {
+    title: `${title} wishlists`,
+    text: `🎁 ${title}: add your wishlist so your Secret Santa knows what to get you. Tap your name, add a few ideas, then send it back to me.`,
+  }
+  const flashCopied = () => {
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2500)
+  }
   const send = async () => {
-    const outcome = await shareOrCopy({
-      title: `${title} wishlists`,
-      text: `🎁 ${title}: add your wishlist so your Secret Santa knows what to get you. Tap your name, add a few ideas, then send it back to me.`,
-      url: inviteLink(ex),
-    })
-    if (outcome === 'copied') {
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2500)
+    if ((await shareOrCopy({ ...message, url: inviteLink(ex) })) === 'copied') flashCopied()
+  }
+  /** Just the link, for pasting wherever (group chat, email, a note). */
+  const copy = async () => {
+    const url = inviteLink(ex)
+    try {
+      await navigator.clipboard.writeText(url)
+      flashCopied()
+    } catch {
+      window.prompt('Copy the wishlist link', url)
     }
   }
 
@@ -84,7 +94,7 @@ export function WishlistInviteCard({ exchange: ex }: { exchange: Exchange }) {
           <span className="block text-lg font-semibold leading-snug">Wishlist link</span>
           <span className={`flex items-center gap-1 text-sm ${got ? 'font-semibold text-fg' : 'text-fg-muted'}`}>
             {copied ? (
-              'Link copied, paste it in the group chat'
+              'Copied, paste it in the group chat'
             ) : got ? (
               <>
                 <Check size={15} strokeWidth={3} aria-hidden /> {got} of {plural(named.length, 'wishlist')} in
@@ -94,9 +104,14 @@ export function WishlistInviteCard({ exchange: ex }: { exchange: Exchange }) {
             )}
           </span>
         </span>
-        <IconChip label="Send the wishlist link" onClick={send}>
-          <Send size={19} strokeWidth={2.25} className="-translate-x-px translate-y-px" aria-hidden />
-        </IconChip>
+        <span className="flex flex-none gap-2">
+          <IconChip label="Copy the wishlist link" onClick={copy}>
+            {copied ? <Check size={20} strokeWidth={3} aria-hidden /> : <Copy size={18} strokeWidth={2.25} aria-hidden />}
+          </IconChip>
+          <IconChip label="Send the wishlist link" onClick={send}>
+            <Send size={19} strokeWidth={2.25} className="-translate-x-px translate-y-px" aria-hidden />
+          </IconChip>
+        </span>
       </div>
       <PasteRow />
     </div>
