@@ -32,6 +32,7 @@ export default function LinkReveal({ token }: { token: string }) {
       giver={slip.g}
       receiver={slip.r}
       facts={[budgetLabel(slip.b), formatDate(slip.d)].filter(Boolean)}
+      wishlist={slip.w}
       closeLabel="Wrap it back up"
       onClose={() => {}}
       footer={startOwn}

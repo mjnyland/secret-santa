@@ -7,6 +7,7 @@ import { AddRow, PersonEntryRow } from '../components/PersonRows'
 import { KeepApart } from '../components/KeepApart'
 import { OptionTiles } from '../components/OptionTiles'
 import { DateRow } from '../components/DateRow'
+import { WishlistInviteCard } from '../components/Wishlist'
 import { HeroButton } from '../components/Button'
 import { Divided, Note, SectionLabel } from '../components/Heading'
 
@@ -109,6 +110,14 @@ export default function Setup({
           <AddRow label="Add person" onClick={addPerson} />
         </div>
         {dupe && <Note>Two people are called {dupe}. Add a surname or initial so everyone knows who's who.</Note>}
+
+        {named.length >= 2 && (
+          <>
+            <SectionLabel>Wishlists</SectionLabel>
+            <WishlistInviteCard exchange={ex} />
+            <Note>Send it to the group chat now, or after the draw. Wishlists ride along with each Santa’s name.</Note>
+          </>
+        )}
 
         <SectionLabel>Keep apart</SectionLabel>
         <KeepApart people={named} pairs={apart} onChange={(pairs) => set({ apart: pairs })} />

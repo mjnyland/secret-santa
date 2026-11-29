@@ -48,6 +48,7 @@ export default function PassPhone({
       giver={giver.name}
       receiver={receiver.name}
       facts={[budgetLabel(ex.budget), formatDate(ex.date)].filter(Boolean)}
+      wishlist={ex.wishlists?.[receiver.id]}
       closeLabel="Got it, hide it"
       onClose={onDone}
     />

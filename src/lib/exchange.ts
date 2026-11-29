@@ -5,7 +5,8 @@ export interface Person {
   name: string
 }
 
-export type Budget = '20' | '50' | '100' | '250' | 'none'
+export const BUDGETS = ['20', '50', '100', '250', 'none'] as const
+export type Budget = (typeof BUDGETS)[number]
 
 /** How a person got their name: a link was sent to them, or they saw it on the organizer's phone. */
 export type Delivery = 'shared' | 'revealed'
@@ -23,6 +24,10 @@ export interface Exchange {
   /** Giver id → receiver id. Present once names are drawn. */
   matches?: Matches
   delivered: Record<string, Delivery>
+  /** Person id → their wishlist items, collected through the group wishlist link. */
+  wishlists?: Record<string, string[]>
+  /** Givers whose name was delivered before their person's wishlist arrived: send again. */
+  stale?: Record<string, true>
   drawnAt?: string
 }
 

@@ -6,6 +6,9 @@ import Setup from './screens/Setup'
 import Drawn from './screens/Drawn'
 import PassPhone from './screens/PassPhone'
 import LinkReveal from './screens/LinkReveal'
+import WishlistForm from './screens/WishlistForm'
+import WishlistReceived from './screens/WishlistReceived'
+import { INVITE_PREFIX, REPLY_PREFIX, decodeInvite, decodeReply } from './lib/wishlist'
 
 function useHash() {
   const [hash, setHash] = useState(() => location.hash)
@@ -21,9 +24,24 @@ export default function App() {
   const hash = useHash()
   return (
     <main className="mx-auto w-full max-w-lg">
-      {hash.startsWith(REVEAL_PREFIX) ? <LinkReveal token={hash.slice(REVEAL_PREFIX.length)} /> : <Organizer />}
+      <Route hash={hash} />
     </main>
   )
+}
+
+function Route({ hash }: { hash: string }) {
+  if (hash.startsWith(REVEAL_PREFIX)) return <LinkReveal token={hash.slice(REVEAL_PREFIX.length)} />
+  if (hash.startsWith(INVITE_PREFIX)) {
+    const invite = decodeInvite(hash.slice(INVITE_PREFIX.length))
+    if (invite) return <WishlistForm invite={invite} />
+  }
+  if (hash.startsWith(REPLY_PREFIX)) {
+    const reply = decodeReply(hash.slice(REPLY_PREFIX.length))
+    // keyed so a second wishlist link opened in the same tab imports too
+    if (reply) return <WishlistReceived key={hash} reply={reply} />
+  }
+  if (hash.startsWith(INVITE_PREFIX) || hash.startsWith(REPLY_PREFIX)) return <LinkReveal token="" />
+  return <Organizer key={hash} />
 }
 
 /** The organizer's side: set up the group, draw, then hand out names. Saved on every change. */
@@ -43,7 +61,8 @@ function Organizer() {
         personId={passing}
         onCancel={() => setPassing(null)}
         onDone={() => {
-          if (!ex.delivered[passing]) setEx({ ...ex, delivered: { ...ex.delivered, [passing]: 'revealed' } })
+          const { [passing]: _, ...stale } = ex.stale ?? {}
+          setEx({ ...ex, delivered: { ...ex.delivered, [passing]: ex.delivered[passing] ?? 'revealed' }, stale })
           setPassing(null)
         }}
       />

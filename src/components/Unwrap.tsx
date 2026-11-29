@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Divided } from './Heading'
 import { Bauble } from './Card'
 import { initialsOf } from '../lib/names'
+import { WishlistItems } from './Wishlist'
 
 /** A wrapped present. Open = the lid flies off and the box fades away. */
 function Gift({ open }: { open: boolean }) {
@@ -38,6 +39,7 @@ export function Unwrap({
   giver,
   receiver,
   facts,
+  wishlist,
   closeLabel,
   onClose,
   footer,
@@ -46,6 +48,7 @@ export function Unwrap({
   giver: string
   receiver: string
   facts: string[]
+  wishlist?: string[]
   closeLabel: string
   onClose: () => void
   footer?: ReactNode
@@ -90,6 +93,12 @@ export function Unwrap({
               </span>
               <h1 className="m-0 mt-2 text-reveal text-balance break-words">{receiver}</h1>
               {facts.length > 0 && <Divided parts={facts} className="mt-1 text-lg font-semibold text-fg-muted" />}
+              {wishlist?.length ? (
+                <div className="mt-6 w-full max-w-sm">
+                  <p className="m-0 mb-3 px-1 text-left text-eyebrow text-fg-muted">{receiver.split(' ')[0]}’s wishlist</p>
+                  <WishlistItems items={wishlist} />
+                </div>
+              ) : null}
               <p className="m-0 mt-3 max-w-72 text-base text-balance text-fg-subtle">
                 Shh. Keep it to yourself until the big day.
               </p>
@@ -100,7 +109,7 @@ export function Unwrap({
 
       {shown && (
         <button
-          className="box-border h-button w-full max-w-sm cursor-pointer rounded-card border border-border bg-surface font-sans text-lg font-semibold text-fg active:bg-surface-muted"
+          className="mt-6 box-border h-button w-full max-w-sm flex-none cursor-pointer rounded-card border border-border bg-surface font-sans text-lg font-semibold text-fg active:bg-surface-muted"
           onClick={() => {
             setOpen(false)
             onClose()
